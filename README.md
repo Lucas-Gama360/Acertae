@@ -1,81 +1,88 @@
 # Acertaê
 
-> **Sistema de gestão de viagens e prestação de contas para motoristas cegonheiros**  
-> *Centralize suas viagens, controle financeiro e gere relatórios profissionais — tudo no celular.*
+**Sistema de gestão de viagens e prestação de contas para motoristas cegonheiros.**
+
+O Acertaê é uma aplicação web em desenvolvimento que tem como objetivo simplificar o controle financeiro de motoristas cegonheiros, centralizando viagens, adiantamentos, abastecimentos, despesas e comprovantes em um único lugar.
+
+A proposta é substituir controles manuais em planilhas por uma solução digital, acessível pelo celular, com geração de relatórios e suporte ao uso offline.
 
 ---
 
-## 📋 Sobre o Projeto
+## Sobre o projeto
 
-O **Acertaê** nasceu da necessidade real de um motorista cegonheiro que hoje controla tudo em planilhas: fretes, adiantamentos, abastecimentos, despesas, comprovantes. O objetivo é transformar esse processo manual em uma **PWA (Progressive Web App)** simples, confiável e que funcione offline — direto no celular, na boleia do caminhão.
+O projeto surgiu da necessidade de tornar mais simples e organizado o processo de prestação de contas de motoristas cegonheiros.
 
-### Para quem é?
-- **MVP**: Motorista cegonheiro individual (primeiro usuário real).
-- **Futuro**: Outros motoristas cegonheiros e, eventualmente, transportadoras que queiram padronizar a prestação de contas.
+Atualmente, muitas dessas informações são controladas manualmente, dificultando a consulta de valores, o acompanhamento das despesas e a organização dos comprovantes.
 
-> **Sem integração com transportadoras no MVP.** O sistema é do motorista, para o motorista.
+O Acertaê busca resolver esse problema por meio de uma aplicação intuitiva, com foco em mobilidade, organização financeira e confiabilidade dos dados.
 
----
+**Público-alvo inicial:** motoristas cegonheiros individuais.
 
-## ✨ Funcionalidades Principais (MVP)
+**Visão futura:** possibilidade de expansão para outros motoristas e, futuramente, transportadoras.
 
-| Área | O que faz |
-|------|-----------|
-| **Viagens** | Cadastro completo: origem, destino, veículos (cavalo + carreta), frete, datas, km. |
-| **Financeiro** | Frete total, comissão (%), adiantamentos (múltiplos), cálculo automático de saldo. |
-| **Abastecimentos** | Valor, litros, km, tipo de combustível, posto, **foto do comprovante**. |
-| **Despesas** | Categorizadas (pedágio, refeição, hospedagem, manutenção, documentos, outras), **foto do comprovante**. |
-| **Anexos** | Câmera ou galeria → upload automático → vinculado ao lançamento. |
-| **Saldo em tempo real** | `Saldo = Adiantamentos - (Comissão + Abastecimentos + Despesas)` — sempre visível. |
-| **Relatórios** | **Excel** (para conferir) e **PDF** (para entregar) — prestação de contas profissional. |
-| **Offline-first** | Registra tudo sem internet; sincroniza quando volta o sinal. |
-| **PWA Instalável** | "Instalar" no Android/iOS → ícone na tela inicial, sem loja de apps. |
+## Funcionalidades planejadas
 
----
+- **Gestão de viagens:** cadastro e acompanhamento de viagens.
+- **Controle de adiantamentos:** registro de um ou mais adiantamentos por viagem.
+- **Abastecimentos:** registro de abastecimentos, valores e tipos de combustível.
+- **Despesas:** lançamento e categorização de gastos durante as viagens.
+- **Comprovantes:** possibilidade de anexar documentos e fotos aos lançamentos.
+- **Controle financeiro:** cálculo automático do saldo da viagem.
+- **Relatórios:** geração de arquivos Excel e PDF para conferência e prestação de contas.
+- **PWA:** possibilidade de instalação no celular e acesso às funcionalidades offline.
 
-## 🏗️ Arquitetura & Stack
+## Tecnologias
 
+O projeto utiliza tecnologias modernas para desenvolvimento de aplicações web e APIs.
+
+| Camada | Tecnologias |
+|---|---|
+| Frontend | React, TypeScript, Vite e Tailwind CSS |
+| Backend | Python e FastAPI |
+| Banco de dados | PostgreSQL |
+| ORM | SQLAlchemy |
+| Migrações | Alembic |
+| Infraestrutura | Docker e Docker Compose |
+| Relatórios | openpyxl e ReportLab |
+| PWA e offline | IndexedDB, Dexie.js e Service Worker |
+
+## Arquitetura
+
+A aplicação segue uma arquitetura separada entre frontend e backend, utilizando uma API REST para comunicação.
+
+- **Frontend:** responsável pela interface, experiência do usuário e funcionalidades da PWA.
+- **Backend:** responsável pelas regras de negócio, processamento dos dados e comunicação com o banco.
+- **Banco de dados:** responsável pela persistência das informações.
+- **Armazenamento de arquivos:** destinado aos comprovantes e demais anexos.
+
+Essa separação permite organizar melhor o desenvolvimento e facilita a manutenção e evolução do sistema.
+
+## Regras financeiras
+
+O sistema considera os seguintes elementos no controle financeiro de cada viagem:
+
+- Frete e comissão.
+- Adiantamentos recebidos.
+- Abastecimentos.
+- Demais despesas.
+
+A regra de cálculo do saldo é:
+
+```text
+Saldo = Adiantamentos - (Comissão + Abastecimentos + Despesas)
 ```
-┌─────────────────┐     HTTPS/REST      ┌─────────────────┐
-│   FRONTEND      │ ◄─────────────────► │    BACKEND      │
-│  (PWA Mobile)   │                     │    (API)        │
-├─────────────────┤                     ├─────────────────┤
-│ React 18 + TS   │                     │ FastAPI + Python│
-│ Vite + Tailwind │                     │ PostgreSQL 15+  │
-│ Zustand +       │                     │ SQLAlchemy 2.0  │
-│ TanStack Query  │                     │ Alembic         │
-│ Dexie (IndexedDB)│                    │ openpyxl /      │
-│ Workbox (SW)    │                     │ ReportLab       │
-└─────────────────┘                     └─────────────────┘
-         │                                       │
-         ▼                                       ▼
-   IndexedDB                               PostgreSQL
-   (Offline)                               (Persistência)
-                                            │
-                                            ▼
-                                     S3 / MinIO / Local
-                                     (Anexos/Comprovantes)
-```
 
-### Tecnologias Definidas
+Os percentuais de comissão e adiantamento são configuráveis, permitindo que o motorista adapte o sistema às condições de suas viagens.
 
-| Camada | Stack |
-|--------|-------|
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, PWA (vite-plugin-pwa) |
-| **Backend** | Python 3.11+, FastAPI, PostgreSQL 15+, SQLAlchemy 2.0, Alembic |
-| **Infra** | Docker, Docker Compose |
-| **Relatórios** | openpyxl (Excel), ReportLab (PDF) |
-| **Offline** | IndexedDB (Dexie.js), Service Worker (Workbox), Background Sync API |
+O Acertaê tem como objetivo organizar e apresentar as informações financeiras, sem gerenciar diretamente pagamentos ou cobranças entre motorista e transportadora.
 
----
-
-## 📁 Estrutura do Repositório
+## Estrutura do projeto
 
 ```text
 Acertaê/
-├── frontend/          # Aplicação React (PWA)
-├── backend/           # API FastAPI
-├── docs/              # Documentação técnica
+├── frontend/
+├── backend/
+├── docs/
 │   ├── 00-visao-geral.md
 │   ├── 01-regras-de-negocio.md
 │   ├── 02-requisitos.md
@@ -86,127 +93,36 @@ Acertaê/
 │   ├── 07-roadmap.md
 │   └── 08-duvidas-negocio.md
 ├── infra/
-│   └── docker-compose.yml
-├── .gitignore
-├── AGENTS.md          # Instruções para agentes de IA
+├── AGENTS.md
 └── README.md
 ```
 
----
+A pasta `docs/` reúne a documentação do projeto, incluindo requisitos, regras de negócio, modelagem do banco de dados, arquitetura, contratos da API e planejamento das etapas de desenvolvimento.
 
-## 🚀 Como Rodar (Desenvolvimento)
+## Desenvolvimento
 
-> **Pré-requisitos:** Docker + Docker Compose, Node.js 20+, Python 3.11+ (para dev local sem Docker).
+O Acertaê é um projeto idealizado e desenvolvido por mim, com o objetivo de aplicar e aprofundar conhecimentos em desenvolvimento de software, especialmente na construção de aplicações web e APIs.
 
-### Com Docker (Recomendado)
+Durante o desenvolvimento, ferramentas de inteligência artificial podem ser utilizadas como apoio à documentação, organização e produtividade. As decisões técnicas e regras de negócio são acompanhadas e validadas durante o desenvolvimento do projeto.
 
-```bash
-# Subir tudo (PostgreSQL, Redis, Backend, Frontend)
-cd infra
-docker compose up -d
+## Status do projeto
 
-# Frontend: http://localhost:5173
-# Backend API: http://localhost:8000
-# Docs API (Swagger): http://localhost:8000/docs
-```
+<text>Em desenvolvimento — fase de planejamento e estruturação.</text>
 
-### Desenvolvimento Local (Sem Docker)
+As funcionalidades descritas representam o escopo planejado para o MVP e não significam necessariamente que já estejam implementadas.
 
-```bash
-# Backend
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # configurar DATABASE_URL, JWT_SECRET, etc.
-alembic upgrade head
-uvicorn app.main:app --reload
+## Objetivos de aprendizado
 
-# Frontend (novo terminal)
-cd frontend
-npm install
-cp .env.example .env  # configurar VITE_API_BASE_URL
-npm run dev
-```
+Além de solucionar um problema real, o projeto também é uma oportunidade de aprofundar conhecimentos em:
+
+- Desenvolvimento de APIs REST.
+- Modelagem e gerenciamento de bancos de dados relacionais.
+- Implementação de regras de negócio.
+- Integração entre frontend e backend.
+- Geração e manipulação de arquivos.
+- Containerização com Docker.
+- Desenvolvimento de aplicações web progressivas (PWA).
 
 ---
 
-## 📚 Documentação Técnica
-
-Todos os documentos estão em `/docs`:
-
-| Arquivo | Descrição |
-|---------|-----------|
-| `00-visao-geral.md` | Propósito, problema, solução, stack, divisão de responsabilidades |
-| `01-regras-de-negocio.md` | Regras financeiras, operacionais, cálculos (pendentes validação) |
-| `02-requisitos.md` | Requisitos funcionais (RF) e não funcionais (RNF) com rastreabilidade |
-| `03-modelagem-banco.md` | Modelagem conceitual (ERD, tabelas, campos, índices) |
-| `04-arquitetura.md` | Arquitetura geral, frontend structure, comunicação, infra, segurança |
-| `05-api.md` | Contratos de API propostos (endpoints, payloads, tipos TypeScript) |
-| `06-planilha-atual.md` | Análise da planilha Excel atual do motorista |
-| `07-roadmap.md` | Fases, tasks, marcos, riscos, alocação |
-| `08-duvidas-negocio.md` | Lista consolidada de dúvidas para validar com o motorista |
-
----
-
-## 👥 Divisão de Responsabilidades
-
-| Papel | Responsável | Escopo |
-|-------|-------------|--------|
-| **Documentação, Frontend, UX, Integração** | **Hermes (este agente)** | `frontend/`, `docs/`, contratos de API, PWA, mobile-first |
-| **Backend, Banco, Regras Financeiras, API** | **Desenvolvedor Principal (você)** | `backend/`, `infra/`, modelos, migrações, regras de negócio |
-
-> **Regra de Ouro:** Hermes **não mexe em `backend/`** sem autorização. Não implementa regras financeiras sem aprovação. Sugestões de backend são bem-vindas como **propostas**.
-
----
-
-## 🗺️ Roadmap Resumido
-
-| Fase | Entregável | Target |
-|------|------------|--------|
-| **0** | Fundação: docs aprovadas, CI/CD, dev env | Semanas 1-2 |
-| **1** | Viagens + Adiantamentos + Saldo (online) | Semanas 3-5 |
-| **2** | Abastecimentos + Despesas + Anexos + Offline | Semanas 6-8 |
-| **3** | Relatórios Excel/PDF + PWA Polish | Semanas 9-11 |
-| **4** | Hardening, Testes, Deploy Produção v1.0 | Semanas 12-13 |
-
-Ver [`docs/07-roadmap.md`](docs/07-roadmap.md) para detalhes.
-
----
-
-## ❓ Dúvidas em Aberto (Bloqueadores)
-
-Principais itens que precisam de validação com o motorista **antes de codificar regras financeiras**:
-
-1. **Frete é bruto ou líquido?** (Define se comissão é custo ou já descontada)
-2. **Comissão entra no "Total Considerado"?** (Muda fórmula do saldo)
-3. **% Comissão (12%) e % Adiantamento (45%) são fixos?**
-4. **O que significa a coluna "C/D" na planilha?**
-5. **Modelo de relatório da transportadora** (se houver).
-
-Ver [`docs/08-duvidas-negocio.md`](docs/08-duvidas-negocio.md) para lista completa (40+ itens).
-
----
-
-## 🤝 Contribuindo
-
-Este é um projeto **privado/educacional** no momento.  
-Se quiser discutir ideias ou sugerir melhorias, abra uma *issue* ou chame no chat.
-
----
-
-## 📄 Licença
-
-Proprietário — Todos os direitos reservados.  
-Desenvolvido para uso do motorista piloto e evolução futura.
-
----
-
-## 📞 Contato
-
-- **Desenvolvedor Backend / Product Owner**: *Você* 😉
-- **Frontend & Documentação**: Hermes Agent (este agente)
-
----
-
-> *"Da planilha para o app — sem perder a conta, nem o comprovante."*
+**Acertaê — Da planilha para o app, sem perder a conta nem o comprovante.**
