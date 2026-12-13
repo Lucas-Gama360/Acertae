@@ -1,9 +1,13 @@
+
 from fastapi import FastAPI
 
+from app.core.config import settings
+
+
 app = FastAPI(
-    title="Acertaê API",
-    description="API para gerenciamento de viagens e acertos.",
-    version="0.1.0"
+    title=settings.APP_NAME,
+    description=settings.APP_DESCRIPTION,
+    version=settings.APP_VERSION
 )
 
 

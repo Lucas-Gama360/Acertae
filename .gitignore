@@ -1,11 +1,17 @@
-# .gitignore
-__pycache__/
-*.pyc
-.venv/
-node_modules/
-dist/
+# Environment variables
 .env
-*.log
-.idea/
-.vscode/
-.DS_Store
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Test and cache
+.pytest_cache/
+.ruff_cache/
