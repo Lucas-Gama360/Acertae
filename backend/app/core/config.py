@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "0.1.0"
     APP_DESCRIPTION: str = "API para gerenciamento de viagens e acertos."
     ENVIRONMENT: str = "development"
-
+    DATABASE_URL: str
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
