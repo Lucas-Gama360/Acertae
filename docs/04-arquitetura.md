@@ -385,7 +385,7 @@ VITE_APP_NAME=Acertaê
 
 ---
 
-## 8. Considerações para Etapa 2 — Plataforma Empresarial
+## 8. Considerações para Fase 2 — Plataforma Empresarial
 
 > **Não implementar no MVP.** Documentado para avaliação de viabilidade arquitetural e reversibilidade.
 
@@ -412,7 +412,7 @@ VITE_APP_NAME=Acertaê
 - Viagens passadas: mantêm `company_id = NULL` (histórico pessoal).
 
 ### 8.3 Evolução dos Relatórios
-| MVP (Individual) | Etapa 2 (Empresa) |
+| MVP (Individual) | Fase 2 (Empresa) |
 |------------------|-------------------|
 | Relatório por viagem | Relatório consolidado por período/empresa |
 | Frota do motorista | Frota da empresa + veículos por motorista |
@@ -452,21 +452,21 @@ VITE_APP_NAME=Acertaê
 ### 8.5 OCR / Digitalização Inteligente
 - **Fluxo:** Upload anexo → Evento `attachment.uploaded` → Worker OCR → Extrai: valor, data, CNPJ, categoria sugerida → Atualiza `Expense`/`Fueling`/`Advance` com `ocr_data` (JSON) → Notifica frontend.
 - **MVP:** Sem OCR. Usuário preenche manual.
-- **Etapa 2:** OCR opcional, com revisão humana antes de confirmar.
+- **Fase 2:** OCR opcional, com revisão humana antes de confirmar.
 
-### 8.6 Reversibilidade (Se Etapa 2 For Abandonada)
+### 8.6 Reversibilidade (Se Fase 2 For Abandonada)
 | Documento | Ação de Reversão |
 |-----------|------------------|
-| `00-visao-geral.md` | Remover seção "Etapa 2" e "Orientações Arquiteturais para Evolução" |
-| `01-regras-de-negocio.md` | Remover seção "Itens para Etapa 2" |
-| `02-requisitos.md` | Remover requisitos 🔵 (Etapa 2) |
-| `03-modelagem-banco.md` | Remover seção "Preparação para Etapa 2" |
+|| `00-visao-geral.md` | Remover seção "Fase 2" e "Orientações Arquiteturais para Evolução" |
+|| `01-regras-de-negocio.md` | Remover seção "Itens para Fase 2" |
+|| `02-requisitos.md` | Remover requisitos 🔵 (Fase 2) |
+|| `03-modelagem-banco.md` | Remover seção "Preparação para Fase 2" |
 | `04-arquitetura.md` | Remover seção 8 inteira |
 | `05-api.md` | Remover endpoints/contratos de empresa |
 | `07-roadmap.md` | Remover Fase 5+ referente a empresa |
 | `08-duvidas-negocio.md` | Remover seção "Integrações Futuras" |
 
-> **Princípio:** A documentação do MVP deve permanecer **autossuficiente e limpa**. Tudo referente à Etapa 2 está isolado em seções claramente marcadas.
+> **Princípio:** A documentação do MVP deve permanecer **autossuficiente e limpa**. Tudo referente à Fase 2 está isolado em seções claramente marcadas.
 
 ---
 
@@ -490,8 +490,8 @@ VITE_APP_NAME=Acertaê
 
 ## 10. Referências Cruzadas
 
-- `00-visao-geral.md` — Contexto do produto e duas etapas.
+- `00-visao-geral.md` — Contexto do produto e três fases evolutivas.
 - `02-requisitos.md` — Requisitos que fundamentam decisões.
 - `03-modelagem-banco.md` — Entidades que a API expõe.
 - `05-api.md` — Contratos detalhados de endpoints.
-- `07-roadmap.md` — Etapas de implementação desta arquitetura.
+- `07-roadmap.md` — Fases de implementação desta arquitetura.

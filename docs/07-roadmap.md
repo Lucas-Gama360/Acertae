@@ -150,8 +150,8 @@
 
 | Épico | Histórias Principais | Prioridade |
 |-------|---------------------|------------|
-| **Multi-motorista / Empresa (Etapa 2)** | Convite, papéis (admin/motorista), dashboard gestor, relatórios gerenciais | Alta (pós-validação MVP) |
-| **Integrações Externas (Etapa 2)** | Roteirização (OSRM/Google), pedágios (Sem Parar/ConectCar), combustível (Petrobras/Ipiranga), OCR notas fiscais | Média (quando parcerias) |
+| **Multi-motorista / Empresa (Fase 2)** | Convite, papéis (admin/motorista), dashboard gestor, relatórios gerenciais | Alta (pós-validação MVP) |
+| **Integrações Externas (Fase 2)** | Roteirização (OSRM/Google), pedágios (Sem Parar/ConectCar), combustível (Petrobras/Ipiranga), OCR notas fiscais | Média (quando parcerias) |
 | **Analytics Pessoal** | Gráficos: consumo médio, custo por km, evolução mensal | Baixa |
 | **Backup/Restore** | Export JSON completo, import, criptografia local | Baixa |
 | **Notificações** | Push: lembrete de documento vencendo, sync falhou | Baixa |

@@ -1,6 +1,48 @@
 # 01 — Regras de Negócio do Acertaê
 
-> **Status:** Regras consolidadas após validação com o motorista. Itens marcados como **CONFIRMADO** estão definidos; itens com **PENDENTE** aguardam decisão futura (ex: Etapa 2).
+> **Status:** Regras consolidadas após validação. Itens marcados como **CONFIRMADO** estão definidos; itens com **PENDENTE** aguardam decisão futura.
+>
+> **Escopo:** Este documento cobre a **Fase 1 — MVP SaaS** (motoristas individuais, assinatura mensal). Regras específicas da Fase 2 (empresas) e Fase 3 (IA) estão documentadas em seções próprias ao final, mas **não implementadas no MVP**.
+
+---
+
+## 0. Modelo de Assinatura (SaaS — Fase 1)
+
+O Acertaê é um SaaS. Cada motorista paga uma assinatura mensal para usar a plataforma.
+
+### 0.1 Planos
+
+| Plano | Preço | Limites | Observação |
+|-------|-------|---------|------------|
+| **Básico** | R$ 25,00/mês | Viagens ilimitadas, relatórios Excel/PDF, anexos | Plano padrão |
+| **Premium** | R$ 30,00/mês | Tudo do Básico + leitura automatizada de nota fiscal e extração de dados | Recomendado para motoristas com alto volume |
+
+### 0.2 Cobrança e Status
+
+- `Subscription.status`: `incomplete`, `active`, `past_due`, `canceled`. (Não há `trialing` — sem trial gratuito.)
+- Motorista com `status != 'active'`: pode ler e exportar dados próprios (LGPD), mas **não pode criar/editar** viagens, abastecimentos, despesas ou adiantamentos.
+- `mercadopago_customer_id`: ID do cliente no Mercado Pago (provedor de pagamento único).
+- `current_period_start` / `current_period_end`: vigência do período corrente.
+- `cancel_at_end_of_period`: se o cancelamento entra em vigor no fim do período ou imediatamente.
+
+### 0.3 Comportamento ao Vencer
+
+- Ao vencer o período pago: bloqueio imediato de criação/edição de novos registros. Leitura dos dados mantida.
+- 7 dias de inadimplência: status muda para `past_due`.
+- 30 dias de inadimplência: status muda para `canceled`.
+- Usuário com `canceled` pode ler/exportar dados, mas não criar/editar.
+
+### 0.4 Cancelamento
+
+- Motorista pode cancelar a assinatura a qualquer momento.
+- Cancelamento imediato: acesso bloqueado ao criar/editar novos registros.
+- Cancelamento ao fim do período: acesso mantido até `current_period_end`.
+- Reativação: possível a qualquer tempo (volta para `active`).
+
+### 0.5 Cobrança Anual
+
+- Desconto de 20% para cobrança anual (Básico: ~R$ 255,00/ano; Premium: ~R$ 306,00/ano).
+- Cobrança mensal permanece disponível como opção padrão.
 
 ---
 
@@ -22,37 +64,46 @@
 ## 2. Regras Financeiras — Cálculos
 
 ### 2.1 Comissão
+
 ```
 commission_value = freight_total * commission_pct / 100
 ```
+
 - `commission_pct` é **snapshot** no momento da criação da viagem (não muda se o padrão do usuário mudar depois).
 - Percentual padrão do usuário: `User.default_commission_pct` (default 12.00).
 - Pode ser alterado pelo usuário a qualquer momento para viagens futuras.
 
 ### 2.2 Adiantamento Sugerido
+
 ```
 suggested_advance = freight_total * advance_pct / 100
 ```
+
 - `advance_pct` é **snapshot** na viagem.
 - Percentual padrão do usuário: `User.default_advance_pct` (default 45.00).
 - **Múltiplos adiantamentos permitidos**: o motorista registra cada recebimento (`Advance` records). A soma compõe `total_advances`.
 
 ### 2.3 Total Considerado (Custos da Viagem)
+
 ```
 total_considered = commission_value + total_fuelings + total_expenses
 ```
+
 - **Comissão entra no total considerado** (confirmado). A prestação de contas é sobre o valor bruto.
 
 ### 2.4 Saldo Final
+
 ```
 balance = total_advances - total_considered
 ```
+
 - **Positivo**: Motorista tem a receber.
 - **Zero**: Contas fechadas.
 - **Negativo**: Motorista deve devolver (ou será descontado no próximo frete).
 - O sistema **não gerencia o acerto** (pagamento/devolução), apenas informa o status.
 
 ### 2.5 Precisão e Arredondamento
+
 - Moeda: **BRL** com 2 casas decimais (`DECIMAL(12,2)`).
 - Arredondamento: **Comercial** (>= 0.005 arredonda para cima) — **CONFIRMADO**.
 - Percentuais: 2 casas decimais (`DECIMAL(5,2)`).
@@ -62,10 +113,12 @@ balance = total_advances - total_considered
 ## 3. Regras Operacionais — Viagens
 
 ### 3.1 Status da Viagem (Machine de Estados)
+
 ```
 planned → in_progress → finished → settled
                     ↘ cancelled
 ```
+
 - **planned**: Viagem criada, ainda não iniciada. Editável.
 - **in_progress**: Iniciada (`POST /trips/{id}/start`). Registra `actual_start_at` (data apenas no MVP; hora e km futuramente). Permite lançar abastecimentos, despesas, adiantamentos, anexos.
 - **finished**: Finalizada (`POST /trips/{id}/finish`). Registra `actual_end_at` (data apenas no MVP; hora e km futuramente). Não permite novos lançamentos.
@@ -73,7 +126,8 @@ planned → in_progress → finished → settled
 - **cancelled**: Cancelada a qualquer momento antes de `finished`. Soft delete.
 
 ### 3.2 Dados da Viagem (MVP)
-|| Campo | Obrigatório? | Observação ||
+
+| Campo | Obrigatório? | Observação |
 |-------|--------------|------------|
 | Origem | Sim | Texto livre (cidade/estado) |
 | **Destinos (lista)** | Sim | **Múltiplos destinos permitidos** (ex: entrega em 4 cidades). O primeiro é o destino principal; demais são paradas de entrega. Texto livre (cidade/estado). |
@@ -88,7 +142,8 @@ planned → in_progress → finished → settled
 | Observações | Não | Texto livre, breve detalhamento da viagem |
 
 ### 3.3 Veículos (Cavalo/Carreta)
-> **DECISÃO CONFIRMADA:** Informações de veículo (placa, marca, modelo, ano, renavam) **não são necessárias no MVP**. Não influenciam no acerto financeiro. As entidades `VehicleTractor` e `VehicleTrailer` **não serão criadas no MVP**. Podem ser adicionadas futuramente (Etapa 2) se houver necessidade de gestão de frota.
+
+> **DECISÃO CONFIRMADA:** Informações de veículo (placa, marca, modelo, ano, renavam) **não são necessárias no MVP**. Não influenciam no acerto financeiro. As entidades `VehicleTractor` e `VehicleTrailer` **não serão criadas no MVP**. Podem ser adicionadas futuramente (Fase 2) se houver necessidade de gestão de frota.
 
 ---
 
@@ -113,7 +168,8 @@ planned → in_progress → finished → settled
 ## 5. Regras — Despesas
 
 ### 5.1 Categorias (Enum Confirmado)
-|| Código | Label | Exemplos | Regra de Cobertura ||
+
+| Código | Label | Exemplos | Regra de Cobertura |
 |--------|-------|----------|-------------------|
 | `toll` | Pedágio | Praças de pedágio | Empresa cobre (lança como despesa) |
 | `meal` | Refeição | Almoço, jantar, lanche | **Por conta do motorista** (lança para controle próprio) |
@@ -123,6 +179,7 @@ planned → in_progress → finished → settled
 | `other` | Outros | Qualquer outro gasto | Conforme acordado |
 
 ### 5.2 Campos
+
 | Campo | Obrigatório? | Observação |
 |-------|--------------|------------|
 | Categoria | **Sim** | Enum acima |
@@ -167,10 +224,12 @@ planned → in_progress → finished → settled
 ## 8. Regras — Relatórios (Prestação de Contas)
 
 ### 8.1 Formatos
+
 - **Excel (.xlsx)** — para conferência de fórmulas e dados.
 - **PDF (.pdf)** — para entrega/impressão.
 
 ### 8.2 Conteúdo do Relatório
+
 - Dados da viagem: origem, destino, datas, frete bruto, % comissão, % adiantamento.
 - **Frota do motorista** (informada no cadastro do usuário) — **sem placas**.
 - Detalhamento: comissão, adiantamentos (lista), abastecimentos (lista), despesas (lista por categoria).
@@ -179,10 +238,12 @@ planned → in_progress → finished → settled
 - Assinatura/validação: **não no MVP** (futuro: assinatura digital).
 
 ### 8.3 Geração
+
 - **Síncrona no MVP** (rápido, poucas linhas).
 - Futuro: assíncrona com job + polling/WebSocket se relatórios complexos.
 
 ### 8.4 Assinatura e Modelo
+
 - **Assinatura digital/carimbo**: **Não no MVP**.
 - **Modelo padrão da transportadora**: **Não existe** — template próprio do sistema.
 
@@ -208,7 +269,7 @@ planned → in_progress → finished → settled
 
 ## 10. Resumo de Decisões Confirmadas (Checklist)
 
-|| # | Decisão | Status ||
+| # | Decisão | Status |
 |---|---------|--------|
 | 1 | Frete informado é **bruto**; motorista recebe líquido | ✅ CONFIRMADO |
 | 2 | Comissão **entra no Total Considerado** | ✅ CONFIRMADO |
@@ -233,28 +294,41 @@ planned → in_progress → finished → settled
 | 21 | **Assinatura digital: não**; **Modelo transportadora: não** | ✅ CONFIRMADO |
 | 22 | **Offline-first obrigatório** (conexão intermitente) | ✅ CONFIRMADO |
 | 23 | **PWA Android + iOS**; **Tema claro/escuro** | ✅ CONFIRMADO |
+| 24 | **Assinatura mensal (SaaS)** obrigatória para uso da plataforma | ✅ CONFIRMADO |
 
 ---
 
-## 11. Itens para Etapa 2 (Empresa) — Não Implementar Agora
+## 11. Fase 2 — Empresas (Futuro — Não Implementar no MVP)
 
-- Multi-tenancy (`company_id`, isolamento de dados).
-- RBAC: `driver`, `company_admin`, `super_admin`.
-- Convite/aceite de motorista para empresa.
-- Painel administrativo com indicadores consolidados.
-- Integrações externas: roteirização, pedágio (tag), combustível, OCR.
-- Relatórios gerenciais (consolidados por empresa/período/motorista).
-- Gestão de documentos (CNH, CRLV, ANTT) com vencimentos.
-- Gestão de frota/veículos (cavalo, carreta, manutenção).
+Regras que serão válidas quando a Fase 2 for aprovada:
+
+- **Multi-tenancy:** `company_id` em todas as entidades principais (`User`, `Trip`, `Advance`, `Fueling`, `Expense`, `Attachment`, `Subscription`). Isolamento de dados por empresa.
+- **Vinculação motorista-empresa:** Motorista se cadastra individualmente (`company_id = NULL`). Empresa convida via email/token → Motorista aceita → vinculação criada.
+- **RBAC:** Papéis `driver`, `company_admin`, `super_admin`.
+- **Painel administrativo:** Empresa visualiza viagens, gastos e relatórios de todos os motoristas vinculados.
+- **Cobrança empresarial:** Planos diferentes para empresas (preço por motorista, plano empresarial).
+- **Relatórios gerenciais:** Consolidados por empresa/período/motorista.
 
 ---
 
-## 12. Referências Cruzadas
+## 12. Fase 3 — IA (Futuro — Não Implementar no MVP)
 
-- `00-visao-geral.md` — Visão das duas etapas.
+Regras que serão válidas quando a Fase 3 for aprovada:
+
+- **Estimativa de custos:** Com base em histórico de viagens do motorista, estimar combustível, pedágios e despesas para uma nova viagem.
+- **Detecção de discrepâncias:** Alertar quando gasto real diverge significativamente do estimado.
+- **Análise preditiva:** Sugerir melhorias de rota, horários e fornecedores com base em padrões históricos.
+
+---
+
+## 13. Referências Cruzadas
+
+- `00-visao-geral.md` — Visão das três fases evolutivas.
 - `02-requisitos.md` — Requisitos funcionais mapeados.
-- `03-modelagem-banco.md` — Entidades refletindo estas regras.
+- `03-modelagem-banco.md` — Entidades refletindo estas regras (incluindo `Subscription`).
+- `04-arquitetura.md` — Decisões técnicas que guiam implementação.
 - `05-api.md` — Contratos de API baseados nestas regras.
 - `06-planilha-atual.md` — Origem das regras.
 - `07-roadmap.md` — Fases de implementação.
-- `08-duvidas-negocio.md` — Dúvidas resolvidas e pendentes.
+- `08-duvidas-negocio.md` — Dúvidas resolvidas e pendentes (assinatura, Fase 2, Fase 3).
+- `09-fases-evolutivas.md` — Detalhamento das três fases e critérios de transição.

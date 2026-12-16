@@ -1,15 +1,19 @@
 # 03 — Modelagem Conceitual do Banco de Dados
 
-> **Status:** Proposta conceitual atualizada conforme regras confirmadas (`01-regras-de-negocio.md`).  
-> **Não implementar** sem alinhamento com o desenvolvedor backend.  
+> **Status:** Proposta conceitual atualizada conforme regras confirmadas (`01-regras-de-negocio.md`). 
+> **Não implementar** sem alinhamento com o desenvolvedor backend. 
 > Serve como base para discussão e definição dos modelos SQLAlchemy/Alembic.
+>
+> **Escopo Fase 1 (MVP SaaS):** Motoristas individuais, assinatura mensal, isolamento por `user_id`.
+> **Não implementar na Fase 1:** `company_id`, multi-tenancy, RBAC, empresas (Fase 2).
 
 ---
 
-## 1. Visão Geral das Entidades (MVP - Etapa 1)
+## 1. Visão Geral das Entidades (Fase 1 - MVP SaaS)
 
 ```mermaid
 erDiagram
+    USER ||--o{ SUBSCRIPTION : has
     USER ||--o{ TRIP : owns
     TRIP ||--o{ ADVANCE : has
     TRIP ||--o{ FUELING : has
@@ -20,11 +24,11 @@ erDiagram
     ADVANCE ||--o{ ATTACHMENT : has
 ```
 
-> **Nota:** Entidades `VehicleTractor` e `VehicleTrailer` **removidas do MVP** (confirmado: não influenciam no acerto). Podem ser adicionadas na Etapa 2 se houver necessidade de gestão de frota.
+> **Nota:** Entidades `VehicleTractor` e `VehicleTrailer` **removidas do MVP** (confirmado: não influenciam no acerto). Podem ser adicionadas na Fase 2 se houver necessidade de gestão de frota.
 
 ---
 
-## 2. Entidades Principais (MVP)
+## 2. Entidades Principais (Fase 1 - MVP SaaS)
 
 ### 2.1 User (Motorista)
 
@@ -45,15 +49,38 @@ erDiagram
 | deleted_at | TIMESTAMPTZ | | Soft delete (LGPD) |
 
 > **Removidos do MVP:** `cnh_number`, `cnh_category`, `cnh_expiry` (confirmado: não necessários).
+> **Não há `company_id` na Fase 1.** Adicionado apenas na Fase 2 (empresas).
 
 ---
 
-### 2.2 Trip (Viagem)
+### 2.2 Subscription (Assinatura — SaaS)
 
-|| Campo | Tipo | Constraints | Descrição ||
+| Campo | Tipo | Constraints | Descrição |
+|-------|------|-------------|-----------|
+| id | UUID | PK | Identificador único |
+| user_id | UUID | FK → User, NOT NULL, UK | Usuário dono da assinatura (1:1) |
+| plan | VARCHAR(20) | NOT NULL, DEFAULT 'basic', CHECK ('basic','premium') | `basic`, `premium` |
+| status | VARCHAR(20) | NOT NULL, DEFAULT 'incomplete', CHECK ('incomplete','active','past_due','canceled') | `incomplete`, `active`, `past_due`, `canceled` |
+| mercadopago_customer_id | VARCHAR(255) | | ID do cliente no Mercado Pago |
+| current_period_start | TIMESTAMPTZ | | Início do período vigente |
+| current_period_end | TIMESTAMPTZ | | Fim do período vigente |
+| cancel_at_end_of_period | BOOLEAN | DEFAULT false | Cancelamento agendado para fim do período |
+| created_at | TIMESTAMPTZ | DEFAULT now() | |
+| updated_at | TIMESTAMPTZ | DEFAULT now() | |
+| deleted_at | TIMESTAMPTZ | | Soft delete |
+
+> **Regra de negócio:** Usuário com `status != 'active'` não pode criar/editar viagens, abastecimentos, despesas ou adiantamentos. Pode apenas ler seus dados próprios.
+> **Não há trial gratuito:** `status` não inclui `trialing`.
+> **Provedor único:** Mercado Pago (`mercadopago_customer_id`). Não há `stripe_customer_id`.
+
+---
+
+### 2.3 Trip (Viagem)
+
+| Campo | Tipo | Constraints | Descrição |
 |-------|------|-------------|-----------|
 | id | UUID | PK | |
-| user_id | UUID | FK → User, NOT NULL | |
+| user_id | UUID | FK → User, NOT NULL | Dono da viagem (isolamento por usuário) |
 | origin | VARCHAR(255) | NOT NULL | Cidade/Estado origem |
 | **destinations** | **JSONB / TEXT** | **NOT NULL** | **Lista de destinos (cidade/estado). O primeiro é o destino principal; demais são paradas de entrega.** |
 | status | VARCHAR(20) | NOT NULL, DEFAULT 'planned' | planned, in_progress, finished, settled, cancelled |
@@ -75,10 +102,12 @@ erDiagram
 > **MVP:** Apenas `DATE` para `actual_start_at` / `actual_end_at`. Futuro: `TIMESTAMPTZ` + campos de hodômetro.
 >
 > **Múltiplos destinos:** Campo `destinations` armazena array JSON `["São Paulo/SP", "Campinas/SP", "Ribeirão Preto/SP"]`.
+>
+> **Não há `company_id` na Fase 1.** Adicionado apenas na Fase 2 (empresas).
 
 ---
 
-### 2.3 Advance (Adiantamento)
+### 2.4 Advance (Adiantamento)
 
 | Campo | Tipo | Constraints | Descrição |
 |-------|------|-------------|-----------|
@@ -96,7 +125,7 @@ erDiagram
 
 ---
 
-### 2.4 Fueling (Abastecimento)
+### 2.5 Fueling (Abastecimento)
 
 | Campo | Tipo | Constraints | Descrição |
 |-------|------|-------------|-----------|
@@ -118,9 +147,9 @@ erDiagram
 
 ---
 
-### 2.5 Expense (Despesa)
+### 2.6 Expense (Despesa)
 
-|| Campo | Tipo | Constraints | Descrição ||
+| Campo | Tipo | Constraints | Descrição |
 |-------|------|-------------|-----------|
 | id | UUID | PK | |
 | trip_id | UUID | FK → Trip, NOT NULL | |
@@ -135,14 +164,16 @@ erDiagram
 | deleted_at | TIMESTAMPTZ | | Soft delete |
 
 > **Categoria `documents`** inclui o antigo C/D (carga/descarga).
+>
 > **Regra:** Só pode ser criado em viagem com `status = 'in_progress'`.
+>
 > **Cobertura:** `meal` = conta do motorista; `toll`/`lodging`/`maintenance`/`documents` = empresa cobre (lança para prestação de contas).
 
 ---
 
-### 2.6 Attachment (Anexo/Comprovante)
+### 2.7 Attachment (Anexo/Comprovante)
 
-|| Campo | Tipo | Constraints | Descrição ||
+| Campo | Tipo | Constraints | Descrição |
 |-------|------|-------------|-----------|
 | id | UUID | PK | |
 | trip_id | UUID | FK → Trip, NOT NULL | Viagem dona do anexo (para galeria unificada) |
@@ -159,9 +190,13 @@ erDiagram
 | deleted_at | TIMESTAMPTZ | | Soft delete |
 
 > **Polimorfismo:** `owner_type` + `owner_id` permitem anexar comprovante a qualquer entidade.
+>
 > **Índice composto:** `(owner_type, owner_id)` para buscas rápidas.
+>
 > **Storage:** Backend define provedor (S3, MinIO, local). Frontend recebe URL assinada para upload/download.
+>
 > **Opcional no MVP** para todos os tipos.
+>
 > **Retenção:** 3 meses visualização garantida; arquivamento posterior conforme LGPD.
 
 ---
@@ -200,6 +235,7 @@ GROUP BY t.id;
 
 | Tabela | Índice | Motivo |
 |--------|--------|--------|
+| subscription | (user_id) | Buscar assinatura do usuário |
 | trip | (user_id, status, created_at DESC) | Listagem de viagens do usuário |
 | trip | (user_id, planned_start_at) | Filtro por período |
 | advance | (trip_id, received_at) | Listagem ordenada |
@@ -215,66 +251,96 @@ GROUP BY t.id;
 ## 5. Considerações de Modelagem
 
 ### 5.1 Soft Delete
+
 Todas as entidades principais têm `deleted_at` (TIMESTAMPTZ NULL). Queries padrão filtram `WHERE deleted_at IS NULL`. Permite recuperação e auditoria.
 
 ### 5.2 Timestamps
+
 `created_at` (imutável) e `updated_at` (atualizado em cada UPDATE) em todas as tabelas. Gerenciados pelo SQLAlchemy (event listeners) ou triggers no banco.
 
 ### 5.3 UUID vs BIGINT
+
 **UUID** escolhido para:
+
 - IDs não sequenciais (segurança/privacidade)
 - Facilita sincronização offline (client gera ID local)
 - Compatível com PWA/IndexedDB
 
 ### 5.4 Precisão Monetária
+
 - `DECIMAL(12,2)` para valores em reais (até 99.999.999,99).
 - `DECIMAL(8,3)` para litros (até 99.999,999 L).
 - `DECIMAL(5,2)` para percentuais (até 999,99%).
 
 ### 5.5 Enum vs Tabela de Referência
+
 - `Trip.status`: Enum no banco (CHECK constraint) — valores fixos.
 - `Expense.category`: Enum no banco — valores controlados.
 - `Fueling.fuel_type`: Enum ou VARCHAR com CHECK — pode expandir.
 - `Advance.source`: VARCHAR com CHECK sugerido (`empresa`, `pessoal`, `outro`).
+- `Subscription.plan`: VARCHAR com CHECK (`basic`, `premium`).
+- `Subscription.status`: VARCHAR com CHECK (`incomplete`, `active`, `past_due`, `canceled`).
 
 ### 5.6 Polimorfismo em Attachment
-Alternativa: tabelas separadas (`advance_attachment`, `fueling_attachment`, etc.).  
+
+Alternativa: tabelas separadas (`advance_attachment`, `fueling_attachment`, etc.).
+
 **Decisão:** Tabela única com `owner_type` + `owner_id` é mais simples para:
+
 - Galeria unificada da viagem
 - Upload genérico no frontend
 - Menos migrations futuras
 
-### 5.7 Preparação para Etapa 2 (Empresa) — **Não Implementar Agora**
+---
 
-> **Documentado para reversibilidade:** Se a Etapa 2 for confirmada, as seguintes mudanças seriam necessárias:
+## 6. Preparação para Fase 2 (Empresas) — Documentação Apenas
+
+> **Nada disto é implementado na Fase 1.** Documentado para reversibilidade e planejamento. Quando a Fase 2 for aprovada, as seguintes mudanças seriam necessárias:
 
 | Mudança | Descrição |
 |---------|-----------|
 | `company_id` em `User` | FK para `Company` (nullable — motorista pode ser independente) |
+| `company_id` em `Trip` | FK para `Company` (nullable) |
+| `company_id` em `Advance`, `Fueling`, `Expense`, `Attachment` | Isolamento por empresa |
+| `company_id` em `Subscription` | Cobrança empresarial |
 | Nova tabela `Company` | id, name, cnpj, logo_url, settings, created_at, deleted_at |
 | Nova tabela `CompanyMember` | company_id, user_id, role (`admin`, `driver`), status (`invited`, `active`), joined_at |
-| `Trip.company_id` | FK nullable (viagem pode ser individual ou da empresa) |
 | RBAC | Políticas baseadas em `CompanyMember.role` |
 | Isolamento de dados | Row-level security ou query filters por `company_id` |
 
-**Princípio:** Não criar essas tabelas/campos no MVP. Manter modelagem limpa. Documentar aqui para quando/ se a Etapa 2 for aprovada.
+**Princípio:** Não criar essas tabelas/campos no MVP. Manter modelagem limpa. Documentar aqui para quando/ se a Fase 2 for aprovada.
 
 ---
 
-## 6. Próximos Passos (Backend)
+## 7. Preparação para Fase 3 (IA) — Documentação Apenas
+
+> **Nada disto é implementado na Fase 1.** Documentado para planejamento futuro:
+
+| Mudança | Descrição |
+|---------|-----------|
+| `estimated_costs` em `Trip` | JSON com estimativa de combustível, pedágio, despesas |
+| `actual_costs` snapshot | Comparação estimado vs real |
+| `discrepancy_flag` | Booleano para alerta de divergência |
+| Tabela `CostEstimate` | Histórico de estimativas por viagem/motorista |
+
+---
+
+## 8. Próximos Passos (Backend)
 
 1. Validar esta modelagem com o desenvolvedor backend.
-2. Ajustar campos conforme regras de negócio confirmadas (`01-regras-de-negocio.md`).
-3. Gerar models SQLAlchemy 2.0 (Declarative + Mapped).
-4. Criar primeira migration Alembic (baseline).
-5. Definir estratégia de storage para anexos (S3/MinIO/local).
-6. Definir autenticação (JWT) e tabela de refresh tokens (se necessário).
+2. Criar models SQLAlchemy 2.0 (Declarative + Mapped): `User`, `Subscription`, `Trip`, `Advance`, `Fueling`, `Expense`, `Attachment`.
+3. Criar primeira migration Alembic (baseline da Fase 1).
+4. Definir estratégia de storage para anexos (S3/MinIO/local).
+5. Definir autenticação (JWT) e integração com provedor de pagamento (Stripe/Mercado Pago).
 
 ---
 
-## 7. Referências Cruzadas
+## 9. Referências Cruzadas
 
-- `01-regras-de-negocio.md` — Regras que originam estes campos.
+- `01-regras-de-negocio.md` — Regras que originam estes campos (incluindo assinatura).
 - `02-requisitos.md` — Requisitos funcionais mapeados para entidades.
+- `04-arquitetura.md` — Stack, padrões, infraestrutura e ADR log.
 - `05-api.md` — Contratos de API baseados nestas entidades.
-- `08-duvidas-negocio.md` — Campos que dependem de validação (resolvidos).
+- `07-roadmap.md` — Cronograma por fase evolutiva.
+- `08-duvidas-negocio.md` — Campos que dependem de validação (assinatura, Fase 2, Fase 3).
+- `09-fases-evolutivas.md` — Detalhamento das três fases e critérios de transição.
