@@ -16,9 +16,9 @@ Atualmente, muitas dessas informações são controladas manualmente, dificultan
 
 O Acertaê busca resolver esse problema por meio de uma aplicação intuitiva, com foco em mobilidade, organização financeira e confiabilidade dos dados.
 
-**Público-alvo inicial:** motoristas cegonheiros individuais.
+**Público-alvo inicial:** motoristas cegonheiros individuais (Fase 1 — MVP SaaS com assinatura mensal).
 
-**Visão futura:** possibilidade de expansão para outros motoristas e, futuramente, transportadoras.
+**Visão futura:** expansão em três fases evolutivas — Fase 1: MVP SaaS para motoristas individuais com assinatura; Fase 2: plataforma para empresas/transportadoras com multi-tenancy; Fase 3: recursos de IA para estimativa de custos e detecção de discrepâncias.
 
 ## Funcionalidades planejadas
 
@@ -97,7 +97,7 @@ Acertaê/
 └── README.md
 ```
 
-A pasta `docs/` reúne a documentação do projeto, incluindo requisitos, regras de negócio, modelagem do banco de dados, arquitetura, contratos da API e planejamento das etapas de desenvolvimento.
+A pasta `docs/` reúne a documentação do projeto, incluindo requisitos, regras de negócio, modelagem do banco de dados, arquitetura, contratos da API e planejamento das fases de desenvolvimento.
 
 ## Desenvolvimento
 

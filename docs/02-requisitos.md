@@ -1,7 +1,7 @@
 # 02 — Requisitos do Acertaê
 
 > **Status:** Consolidado com base nas regras de negócio confirmadas (`01-regras-de-negocio.md`).  
-> **Legenda:** 🟢 **MVP (Etapa 1)** | 🟡 **Pós-MVP** | 🔵 **Etapa 2 (Empresa)** | 🔴 **Não fará / Fora de escopo**
+> **Legenda:** 🟢 **MVP (Fase 1)** | 🟡 **Pós-MVP** | 🔵 **Fase 2 (Empresa)** | 🔴 **Não fará / Fora de escopo**
 
 ---
 
@@ -17,8 +17,8 @@
 | RF-AUTH-04 | Alteração de senha | 🟢 | |
 | RF-AUTH-05 | Recuperação de senha (e-mail) | 🟡 | Pós-MVP |
 | RF-AUTH-06 | Registro de novo usuário (auto-cadastro) | 🟡 | MVP: admin cria; futuro: self-register |
-| RF-AUTH-07 | **Etapa 2:** Convite de motorista para empresa, aceite, vinculação | 🔵 | Multi-tenancy, RBAC |
-| RF-AUTH-08 | **Etapa 2:** Papéis: `driver`, `company_admin`, `super_admin` | 🔵 | |
+| RF-AUTH-07 | **Fase 2:** Convite de motorista para empresa, aceite, vinculação | 🔵 | Multi-tenancy, RBAC |
+| RF-AUTH-08 | **Fase 2:** Papéis: `driver`, `company_admin`, `super_admin` | 🔵 | |
 
 ---
 
@@ -33,9 +33,9 @@
 | RF-TRIP-05 | Finalizar viagem: define `actual_end_at` (data), status → `finished` | 🟢 | MVP: apenas data; futuro: hora + km |
 | RF-TRIP-06 | Cancelar viagem (soft delete) | 🟢 | Apenas `planned` ou `in_progress` |
 | RF-TRIP-07 | Visualizar detalhe da viagem + resumo financeiro (dashboard) | 🟢 | Tela principal |
-| RF-TRIP-08 | **Etapa 2:** Seleção de cavalo/carreta (entidades VehicleTractor/Trailer) | 🔵 | Não no MVP |
-| RF-TRIP-09 | **Etapa 2:** Histórico de troca de veículo durante a viagem | 🔵 | |
-| RF-TRIP-10 | **Etapa 2:** Viagem com múltiplos fretes (carregamento fracionado) | 🔵 | |
+| RF-TRIP-08 | **Fase 2:** Seleção de cavalo/carreta (entidades VehicleTractor/Trailer) | 🔵 | Não no MVP |
+| RF-TRIP-09 | **Fase 2:** Histórico de troca de veículo durante a viagem | 🔵 | |
+| RF-TRIP-10 | **Fase 2:** Viagem com múltiplos fretes (carregamento fracionado) | 🔵 | |
 
 ---
 
@@ -48,7 +48,7 @@
 | RF-ADV-03 | Editar adiantamento | 🟢 | |
 | RF-ADV-04 | Excluir adiantamento (soft delete) | 🟢 | |
 | RF-ADV-05 | Anexar comprovante ao adiantamento (opcional) | 🟢 | Presigned URL |
-| RF-ADV-06 | **Etapa 2:** Solicitação formal de complemento (workflow empresa → motorista) | 🟡 | |
+| RF-ADV-06 | **Fase 2:** Solicitação formal de complemento (workflow empresa → motorista) | 🟡 | |
 
 ---
 
@@ -61,8 +61,8 @@
 | RF-FUEL-03 | Editar abastecimento | 🟢 | |
 | RF-FUEL-04 | Excluir abastecimento (soft delete) | 🟢 | |
 | RF-FUEL-05 | Anexar comprovante (câmera/galeria) — opcional | 🟢 | Compressão < 1MB |
-| RF-FUEL-06 | **Etapa 2:** Cálculo de consumo médio (km/L) — requer km + litros | 🟡 | |
-| RF-FUEL-07 | **Etapa 2:** Integração com tag de combustível / API postos | 🔵 | |
+| RF-FUEL-06 | **Fase 2:** Cálculo de consumo médio (km/L) — requer km + litros | 🟡 | |
+| RF-FUEL-07 | **Fase 2:** Integração com tag de combustível / API postos | 🔵 | |
 
 ---
 
@@ -76,8 +76,8 @@
 | RF-EXP-04 | Excluir despesa (soft delete) | 🟢 | |
 | RF-EXP-05 | Anexar comprovante (câmera/galeria) — opcional | 🟢 | Compressão < 1MB |
 || RF-EXP-06 | Categorias: `toll`, `meal`, `lodging`, `maintenance`, `documents`, `other` | 🟢 | `documents` inclui ex-C/D; **cobertura: meal=motorista; toll/lodging/maintenance/documents=empresa** |
-| RF-EXP-07 | **Etapa 2:** Limite diário (diária) por categoria com alerta | 🟡 | |
-| RF-EXP-08 | **Etapa 2:** Integração tag pedágio (Sem Parar, ConectCar, Veloe) | 🔵 | |
+| RF-EXP-07 | **Fase 2:** Limite diário (diária) por categoria com alerta | 🟡 | |
+| RF-EXP-08 | **Fase 2:** Integração tag pedágio (Sem Parar, ConectCar, Veloe) | 🔵 | |
 
 ---
 
@@ -94,7 +94,7 @@
 || RF-ATT-07 | Excluir anexo (soft delete) | 🟢 | |
 || RF-ATT-08 | **Naming convention backend**: `trip_{tripId}_{type}_{seq}.{ext}` (auto) | 🟢 | Padronização automática |
 || RF-ATT-09 | **Retenção**: 3 meses visualização garantida; arquivamento LGPD posterior | 🟢 | Configurável |
-|| RF-ATT-10 | **Etapa 2:** OCR em notas fiscais / recibos (extração automática de valor, data, CNPJ) | 🔵 | |
+|| RF-ATT-10 | **Fase 2:** OCR em notas fiscais / recibos (extração automática de valor, data, CNPJ) | 🔵 | |
 
 ---
 
@@ -106,7 +106,7 @@
 | RF-FIN-02 | Breakdown: Comissão (valor + %), Total Adiantamentos, Total Abastecimentos, Total Despesas, Total Considerado, Saldo | 🟢 | |
 | RF-FIN-03 | Indicador visual: **Negativo (vermelho), Neutro (cinza), Positivo (verde)** | 🟢 | Sem gerenciar acerto |
 | RF-FIN-04 | Atualização otimista (optimistic UI) ao lançar/editar/excluir itens | 🟢 | React Query `onMutate` |
-| RF-FIN-05 | **Etapa 2:** Histórico de acertos (settled) com data, valor liquidado | 🟡 | |
+| RF-FIN-05 | **Fase 2:** Histórico de acertos (settled) com data, valor liquidado | 🟡 | |
 
 ---
 
@@ -119,8 +119,8 @@
 || RF-REP-03 | Conteúdo: dados viagem, frota do motorista (sem placas), breakdown financeiro, índice de anexos | 🟢 | **Sem assinatura digital; sem modelo padrão transportadora** |
 | RF-REP-04 | Download direto (Content-Disposition attachment) | 🟢 | |
 | RF-REP-05 | Web Share API (compartilhar nativo) com fallback download | 🟢 | |
-| RF-REP-06 | **Etapa 2:** Relatório gerencial consolidado (empresa: todos motoristas, período, indicadores) | 🔵 | |
-| RF-REP-07 | **Etapa 2:** Modelo personalizável de relatório (layout transportadora) | 🔵 | |
+| RF-REP-06 | **Fase 2:** Relatório gerencial consolidado (empresa: todos motoristas, período, indicadores) | 🔵 | |
+| RF-REP-07 | **Fase 2:** Modelo personalizável de relatório (layout transportadora) | 🔵 | |
 
 ---
 
@@ -148,7 +148,7 @@
 | RF-SET-03 | Tema: claro / escuro / sistema | 🟡 | Tailwind `dark:` |
 | RF-SET-04 | Exportar dados do usuário (JSON) — LGPD | 🟡 | |
 | RF-SET-05 | Excluir conta (anonymize + soft delete) — LGPD | 🟡 | |
-| RF-SET-06 | **Etapa 2:** Configurações de empresa (nome, CNPJ, logo, motoristas) | 🔵 | |
+| RF-SET-06 | **Fase 2:** Configurações de empresa (nome, CNPJ, logo, motoristas) | 🔵 | |
 
 ---
 
@@ -194,20 +194,20 @@
 |------|--------|
 | Cadastro de veículos (cavalo/carreta) no MVP | Não influencia no acerto; confirmado com motorista |
 | CNH, CRLV, ANTT no MVP | Não necessário para prestação de contas |
-| Integração com transportadoras (TMS/ERP) | Sem parceria confirmada; Etapa 2 |
-| Roteirização / GPS | Etapa 2 (integrações externas) |
+| Integração com transportadoras (TMS/ERP) | Sem parceria confirmada; Fase 2 |
+| Roteirização / GPS | Fase 2 (integrações externas) |
 | Manutenção preventiva do veículo | Fora do escopo financeiro |
 | Multi-idioma / multi-moeda no MVP | Complexidade desnecessária |
 | Notificações push no MVP | Pode ser avaliado pós-MVP |
 | Assinatura digital no relatório | **Não no MVP** (confirmado: não necessário) |
 | Modelo padrão transportadora | **Não no MVP** (confirmado: não existe) |
-| OCR de comprovantes | Etapa 2 |
+| OCR de comprovantes | Fase 2 |
 
 ---
 
 ## 5. Referências Cruzadas
 
-- `00-visao-geral.md` — Visão das duas etapas.
+- `00-visao-geral.md` — Visão das três fases evolutivas.
 - `01-regras-de-negocio.md` — Fonte das regras.
 - `03-modelagem-banco.md` — Entidades que suportam estes requisitos.
 - `04-arquitetura.md` — Decisões técnicas para implementar.

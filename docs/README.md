@@ -12,7 +12,7 @@ Ponto de entrada da documentação técnica do projeto **Acertaê**.
 
 ### Visão geral e negócio
 
-- [00 — Visão geral](00-visao-geral.md) — Contexto do produto e etapas.
+- [00 — Visão geral](00-visao-geral.md) — Contexto do produto e fases evolutivas.
 - [01 — Regras de negócio](01-regras-de-negocio.md) — Regras e cálculos.
 - [02 — Requisitos](02-requisitos.md) — Requisitos funcionais e não funcionais.
 - [08 — Dúvidas de negócio](08-duvidas-negocio.md) — Pontos em aberto para validação.

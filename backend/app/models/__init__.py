@@ -1,5 +1,31 @@
-from sqlalchemy.orm import DeclarativeBase
+"""SQLAlchemy models — Fase 1 (MVP SaaS)."""
 
-# Todas as nossas tabelas vão herdar dessa classe.
-class Base(DeclarativeBase):
-    pass
+from app.models.base import (
+    Base,
+    Advance,
+    Attachment,
+    CreatedAt,
+    DeletedAt,
+    Expense,
+    Fueling,
+    Subscription,
+    Trip,
+    UpdatedAt,
+    User,
+    UUIDPk,
+)
+
+__all__ = [
+    "Base",
+    "User",
+    "Subscription",
+    "Trip",
+    "Advance",
+    "Fueling",
+    "Expense",
+    "Attachment",
+    "UUIDPk",
+    "CreatedAt",
+    "UpdatedAt",
+    "DeletedAt",
+]

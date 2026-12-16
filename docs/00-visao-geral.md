@@ -2,9 +2,11 @@
 
 ## Propósito
 
-O **Acertaê** é um sistema de gestão de viagens e prestação de contas desenvolvido inicialmente para **motoristas cegonheiros** — profissionais que transportam veículos em caminhões cegonha.
+O **Acertaê** é um **SaaS de gestão de viagens e prestação de contas** para motoristas cegonheiros — profissionais que transportam veículos em caminhões cegonha.
 
 O objetivo é **centralizar a gestão financeira das viagens**, substituindo ou facilitando o processo atualmente realizado por meio de planilhas individuais, proporcionando uma experiência móvel, simples e confiável.
+
+O motorista se cadastra na plataforma, paga uma **assinatura mensal** e gerencia suas próprias viagens, abastecimentos, despesas, adiantamentos e relatórios de prestação de contas.
 
 ---
 
@@ -27,55 +29,57 @@ Uma **Progressive Web App (PWA)** desenvolvida em **React + TypeScript + Vite + 
 - Acompanhar saldo financeiro em tempo real.
 - Gerar relatórios de prestação de contas em **Excel** e **PDF**.
 - Funcionar offline (PWA) para registro durante a viagem, sincronizando quando houver conexão.
+- Autenticação com **JWT** e cobrança recorrente via **assinatura mensal**.
 
 ---
 
-## Evolução do Produto: Duas Etapas Principais
+## Evolução do Produto: Três Fases Evolutivas
 
-> **Decisão estratégica:** O Acertaê terá duas etapas de evolução. A arquitetura deve considerar a Etapa 2 sem comprometer a simplicidade da Etapa 1.
+> **Decisão estratégica:** O Acertaê evolui em três fases. A arquitetura deve considerar as fases futuras sem comprometer a simplicidade da Fase 1. Cada fase deve ser implementável independentemente, sem refatoração massiva da anterior.
 
-### Etapa 1 — MVP para Motoristas Individuais (Foco Atual)
+### Fase 1 — MVP SaaS: Motoristas Individuais (Foco Atual)
 
-Inicialmente, o sistema será desenvolvido para que motoristas cegonheiros possam utilizar individualmente a plataforma para:
+Inicialmente, o sistema será um **SaaS para motoristas cegonheiros individuais**:
 
-- Gerenciar suas viagens.
-- Registrar fretes e adiantamentos.
-- Controlar despesas e abastecimentos.
-- Anexar comprovantes.
-- Acompanhar seus acertos financeiros.
-- Gerar relatórios em Excel e PDF.
+- Cada motorista se cadastra e paga uma **assinatura mensal** (Stripe / Mercado Pago).
+- Cada motorista gerencia **apenas suas próprias** viagens, abastecimentos, despesas e adiantamentos.
+- Isolamento de dados por `user_id` em todas as entidades.
+- Sem empresas, sem painel administrativo, sem multi-tenancy.
+- Relatórios individuais em Excel e PDF.
+- PWA offline-first.
+- Auth com JWT.
 
-O motorista será responsável por inserir e acompanhar suas próprias informações.
+### Fase 2 — Empresas (Futuro)
 
-### Etapa 2 — Plataforma para Empresas (Visão de Longo Prazo)
+No futuro, o Acertaê poderá se transformar em uma solução contratada por empresas de transporte:
 
-No futuro, o Acertaê poderá se transformar também em uma solução contratada por empresas de transporte:
+- Empresas se cadastram e contratam motoristas.
+- Motoristas podem ser vinculados a empresas (convite/aceite).
+- Painel administrativo para empresas verem gastos de todos os motoristas vinculados.
+- `company_id` em todas as entidades (multi-tenancy).
+- RBAC: `driver`, `company_admin`, `super_admin`.
+- Relatórios gerenciais consolidados por empresa.
 
-- Cadastrar e gerenciar seus motoristas.
-- Acompanhar as viagens realizadas por cada motorista.
-- Visualizar despesas, abastecimentos e adiantamentos.
-- Consultar os acertos financeiros individuais.
-- Ter um painel administrativo com indicadores consolidados.
-- Planejar viagens e estimar seus custos com base em integrações externas.
+### Fase 3 — IA (Futuro)
 
-Também estão previstas:
-- Integrações com APIs externas para estimar combustível, pedágios, distâncias, rotas e outros custos.
-- Digitalização inteligente de documentos via OCR (notas fiscais, recibos, comprovantes).
+- Estimativa de custos de viagem baseada em histórico.
+- Detecção de discrepâncias entre estimado e gasto real.
+- Análise preditiva.
 
 ---
 
 ## Orientações Arquiteturais para a Evolução
 
-Embora as funcionalidades empresariais **não façam parte do MVP**, a arquitetura deve considerar essa possibilidade de evolução:
+A Fase 1 deve ser **simples e funcional**, focada no motorista individual pagando assinatura. A arquitetura deve permitir a evolução para as fases seguintes sem refatoração massiva:
 
-- **Separação de dados**: Como isolar dados de diferentes empresas/usuários futuramente (ex: `company_id`, multi-tenancy).
-- **Permissões e níveis de acesso**: RBAC simples que suporte `driver`, `company_admin`, `super_admin`.
-- **Vinculação motorista-empresa**: Um motorista deve poder usar o sistema individualmente e, futuramente, ser vinculado a uma empresa (convite/aceite).
-- **Relatórios**: Evoluir de relatórios individuais para relatórios gerenciais consolidados.
-- **Integrações externas**: Arquitetura de serviços/plugins para APIs de roteirização, pedágio, combustível, OCR.
-- **Reversibilidade**: Se a Etapa 2 for abandonada, a documentação deve poder ser revertida ao escopo do MVP sem refatoração massiva.
+- **UUID + user_id**: Identificadores não sequenciais e isolamento por usuário desde o início (facilita adicionar `company_id` depois sem quebrar IDs).
+- **Soft delete**: `deleted_at` em todas as entidades (LGPD, recuperação, auditoria).
+- **TIMESTAMPTZ**: Timestamps com fuso horário em todas as tabelas.
+- **Sem `company_id` na Fase 1**: Não adicionar multi-tenancy agora. A coluna pode ser adicionada posteriormente como `nullable` quando a Fase 2 for aprovada.
+- **Sem RBAC na Fase 1**: Apenas usuário comum. Papéis (`driver`, `company_admin`, `super_admin`) são Fase 2.
+- **Assinatura na Fase 1**: Tabela `Subscription` com plano, status e ID do provedor de pagamento (Stripe/Mercado Pago).
 
-> **Princípio fundamental:** Construir um MVP simples e funcional, mas sem tomar decisões arquiteturais que dificultem transformar o Acertaê em uma plataforma empresarial no futuro.
+> **Princípio fundamental:** Construir um MVP simples e funcional para motoristas individuais, mas sem tomar decisões que impeçam a evolução para SaaS empresarial e, depois, IA.
 
 ---
 
@@ -83,33 +87,38 @@ Embora as funcionalidades empresariais **não façam parte do MVP**, a arquitetu
 
 | Fase | Público |
 |------|---------|
-| **MVP (Etapa 1)** | Motorista cegonheiro individual (primeiro usuário) |
-| **Pós-MVP** | Outros motoristas cegonheiros |
-| **Futuro (Etapa 2)** | Empresas/transportadoras que queiram padronizar a prestação de contas de seus motoristas |
+| **Fase 1 — MVP SaaS** | Motorista cegonheiro individual (cadastra e paga assinatura) |
+| **Fase 2 — Empresas** | Empresas/transportadoras que contratam motoristas |
+| **Fase 3 — IA** | Motoristas e empresas que usam predição de custos |
 
 > **Importante:** Não há integração ou parceria confirmada com nenhuma transportadora. O sistema não pressupõe acesso a sistemas de empresas.
 
 ---
 
-## Funcionalidades Principais (MVP - Etapa 1)
+## Funcionalidades Principais (MVP - Fase 1)
 
-1. **Gestão de Viagens** — Cadastro, edição, listagem e status (planejada, em andamento, finalizada, cancelada).
-2. **Frete e Adiantamentos** — Registro do valor total do frete (bruto) e dos adiantamentos recebidos (múltiplos, opcionais).
-3. **Abastecimentos** — Registro de cada abastecimento (valor, tipo de combustível, comprovante opcional; litros, km, posto e data/hora **não obrigatórios** — data/hora preenchidas automaticamente).
-4. **Despesas** — Registro de outras despesas (pedágio, refeição, hospedagem, manutenção, documentos, outras) com categorização; descrição opcional; cidade **não obrigatória**.
-5. **Anexos** — Captura de foto ou upload de comprovantes (opcional no MVP).
-6. **Saldo Financeiro** — Cálculo automático: `Saldo = Adiantamentos - (Comissão + Abastecimentos + Despesas)`. O sistema informa apenas se o saldo é **negativo, neutro ou positivo**; o motorista trata o acerto com o patrão.
-7. **Relatórios** — Exportação para Excel e PDF da prestação de contas da viagem. Inclui dados da viagem e **frota do motorista** (informada no cadastro); **sem placas de veículos**.
-8. **PWA/Offline** — Funcionamento offline com sincronização posterior.
+1. **Autenticação** — Cadastro, login, logout, JWT (Access + Refresh Token).
+2. **Assinatura** — Plano mensal, cobrança recorrente (Stripe/Mercado Pago), status ativo/cancelado.
+3. **Gestão de Viagens** — Cadastro, edição, listagem e status (planejada, em andamento, finalizada, cancelada).
+4. **Frete e Adiantamentos** — Registro do valor total do frete (bruto) e dos adiantamentos recebidos (múltiplos, opcionais).
+5. **Abastecimentos** — Registro de cada abastecimento (valor, tipo de combustível, comprovante opcional; litros, km, posto e data/hora **não obrigatórios** — data/hora preenchidas automaticamente).
+6. **Despesas** — Registro de outras despesas (pedágio, refeição, hospedagem, manutenção, documentos, outras) com categorização; descrição opcional; cidade **não obrigatória**.
+7. **Anexos** — Captura de foto ou upload de comprovantes (opcional no MVP).
+8. **Saldo Financeiro** — Cálculo automático: `Saldo = Adiantamentos - (Comissão + Abastecimentos + Despesas)`. O sistema informa apenas se o saldo é **negativo, neutro ou positivo**; o motorista trata o acerto com o patrão.
+9. **Relatórios** — Exportação para Excel e PDF da prestação de contas da viagem. Inclui dados da viagem e **frota do motorista** (informada no cadastro); **sem placas de veículos**.
+10. **PWA/Offline** — Funcionamento offline com sincronização posterior.
 
 ---
 
-## Fora do Escopo do MVP
+## Fora do Escopo do MVP (Fase 1)
 
-- Gestão de frota ou múltiplos motoristas (painel administrativo) — **Etapa 2**.
-- Integração com sistemas de transportadoras (TMS, ERPs) — **Etapa 2**.
+- Gestão de empresas, painel administrativo, multi-tenancy — **Fase 2**.
+- RBAC (`driver`, `company_admin`, `super_admin`) — **Fase 2**.
+- Convite/vinculação de motorista a empresa — **Fase 2**.
+- IA, estimativa de custos, detecção de discrepâncias — **Fase 3**.
+- Integração com sistemas de transportadoras (TMS, ERPs) — **Fase 2**.
 - Controle de manutenção preventiva do veículo.
-- Roteirização ou GPS — **Etapa 2 (integrações externas)**.
+- Roteirização ou GPS — **Fase 2 (integrações externas)**.
 - Gestão de documentos do veículo/motorista (CNH, CRLV, ANTT) — **CNH não necessária no MVP**.
 - Notificações push (pode ser avaliado pós-MVP).
 - Multi-idioma / multi-moeda.
@@ -133,6 +142,7 @@ Embora as funcionalidades empresariais **não façam parte do MVP**, a arquitetu
 |--------|-------------|
 | **Frontend** | React 18+, TypeScript, Vite, Tailwind CSS, PWA (Workbox/Vite PWA Plugin) |
 | **Backend** | Python 3.11+, FastAPI, PostgreSQL 15+, SQLAlchemy 2.0, Alembic |
+| **Pagamentos** | Stripe e/ou Mercado Pago (assinatura mensal) |
 | **Infra** | Docker, Docker Compose |
 | **Relatórios** | openpyxl (Excel), ReportLab (PDF) |
 
@@ -150,3 +160,16 @@ Acertaê/
 ├── AGENTS.md          # Instruções para agentes de IA
 └── README.md
 ```
+
+---
+
+## Referências Cruzadas
+
+- `01-regras-de-negocio.md` — Regras de negócio, incluindo assinatura e fases.
+- `02-requisitos.md` — Requisitos funcionais e não funcionais por fase.
+- `03-modelagem-banco.md` — Entidades e tabelas do banco (incluindo `Subscription`).
+- `04-arquitetura.md` — Stack, padrões, infraestrutura e ADR log.
+- `05-api.md` — Contratos de API.
+- `07-roadmap.md` — Cronograma por fase evolutiva.
+- `08-duvidas-negocio.md` — Pontos em aberto para validação (assinatura, Fase 2, Fase 3).
+- `09-fases-evolutivas.md` — Detalhamento das três fases e critérios de transição.
