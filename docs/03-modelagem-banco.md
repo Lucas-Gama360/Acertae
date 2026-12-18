@@ -15,7 +15,7 @@
 erDiagram
     USER ||--o{ SUBSCRIPTION : has
     USER ||--o{ TRIP : owns
-    TRIP ||--o{ ADVANCE : has
+    TRIP ||--|| ADVANCE : has
     TRIP ||--o{ FUELING : has
     TRIP ||--o{ EXPENSE : has
     TRIP ||--o{ ATTACHMENT : has
@@ -87,11 +87,8 @@ erDiagram
 | freight_total | DECIMAL(12,2) | NOT NULL | **Valor bruto do frete** |
 | commission_pct | DECIMAL(5,2) | NOT NULL, DEFAULT 12.00 | % comissão desta viagem (snapshot) |
 | advance_pct | DECIMAL(5,2) | NOT NULL, DEFAULT 45.00 | % adiantamento padrão desta viagem (snapshot) |
-| planned_start_at | DATE | | Previsão de saída (apenas data no MVP) |
 | actual_start_at | DATE | | Início real (apenas data no MVP; futuro: TIMESTAMPTZ + km) |
-| start_odometer | INTEGER | | Km inicial (hodômetro) — **futuro** |
 | actual_end_at | DATE | | Fim real (apenas data no MVP; futuro: TIMESTAMPTZ + km) |
-| end_odometer | INTEGER | | Km final (hodômetro) — **futuro** |
 | notes | TEXT | | Observações livres, breve detalhamento |
 | created_at | TIMESTAMPTZ | DEFAULT now() | |
 | updated_at | TIMESTAMPTZ | DEFAULT now() | |
@@ -99,7 +96,7 @@ erDiagram
 
 > **Snapshot de percentuais:** `commission_pct` e `advance_pct` ficam na viagem para garantir que alterações futuras nos padrões do usuário não afetem viagens passadas.
 >
-> **MVP:** Apenas `DATE` para `actual_start_at` / `actual_end_at`. Futuro: `TIMESTAMPTZ` + campos de hodômetro.
+> **MVP:** Apenas `DATE` para `actual_start_at` / `actual_end_at`.
 >
 > **Múltiplos destinos:** Campo `destinations` armazena array JSON `["São Paulo/SP", "Campinas/SP", "Ribeirão Preto/SP"]`.
 >
@@ -121,7 +118,7 @@ erDiagram
 | updated_at | TIMESTAMPTZ | DEFAULT now() | |
 | deleted_at | TIMESTAMPTZ | | Soft delete |
 
-> **Múltiplos adiantamentos permitidos** por viagem (1:N). Não há mínimo nem máximo.
+> **Um único adiantamento por viagem, obrigatório (1:1).** Um `Advance` não pode existir sem sua `Trip`, e toda `Trip` deve ter exatamente um `Advance`.
 
 ---
 

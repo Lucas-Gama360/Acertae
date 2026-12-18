@@ -83,13 +83,13 @@ Saldo = Adiantamento - Total Considerado
 | Item | O que a Planilha Mostra | Dúvida / Risco |
 |------|------------------------|----------------|
 | **% Comissão** | 12% fixo | **RESOLVIDO:** Percentual configurável pelo usuário (default 12%), pode variar por viagem (snapshot). |
-| **% Adiantamento** | 45% fixo | **RESOLVIDO:** Percentual configurável pelo usuário (default 45%), pode variar por viagem (snapshot). Múltiplos adiantamentos permitidos. |
+| **% Adiantamento** | 45% fixo | **RESOLVIDO:** Percentual configurável pelo usuário (default 45%), pode variar por viagem (snapshot). Um único adiantamento por viagem, obrigatório. |
 | **Comissão no Total Considerado** | Sim | **RESOLVIDO:** Correto. Motorista recebe líquido, presta contas do bruto. |
 | **C/D** | Coluna presente | **RESOLVIDO:** Significava "Carga/Descarga". **Não existe mais** no novo sistema — vira despesa categoria `documents`. |
-| **Múltiplos adiantamentos** | Não claro | **RESOLVIDO:** Permitidos (1:N na viagem). Não obrigatório registrar mais de um. |
+| **Adiantamento por viagem** | Não claro | **RESOLVIDO:** Exatamente um adiantamento por viagem, obrigatório (1:1). |
 | **Abastecimentos/Despesas detalhados** | Não claro | **RESOLVIDO:** Sistema terá granularidade total (cada abastecimento/despesa individual). |
-|| **Arredondamento** | Não claro | **RESOLVIDO:** **Regra comercial** (>= 0.005 arredonda para cima). |
-|| **Viagens com múltiplos fretes** | Não suportado | **RESOLVIDO:** **1 só frete** por viagem, mas **múltiplos destinos** para entrega de veículos (ex: 4 cidades com 1 frete de 50.000). |
+| **Arredondamento** | Não claro | **RESOLVIDO:** **Regra comercial** (>= 0.005 arredonda para cima). |
+| **Viagens com múltiplos fretes** | Não suportado | **RESOLVIDO:** **1 só frete** por viagem, mas **múltiplos destinos** para entrega de veículos (ex: 4 cidades com 1 frete de 50.000). |
 | **Troca de veículo no meio da viagem** | Não suportado | **RESOLVIDO:** Não necessário no MVP. Veículos não modelados. |
 
 ---

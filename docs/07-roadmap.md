@@ -47,7 +47,7 @@
 || User Profile (CRUD) | `GET/PATCH /user/profile` | Percentuais padrão, frota |
 | Trip CRUD + Status Machine | `POST/GET/PATCH /trips`, `POST /trips/{id}/start|finish|cancel` | Status: planned → in_progress → finished → settled |
 | Financial Summary (View/Query) | `GET /trips/{id}/financial-summary` | Cálculo: comissão, total_advances, total_fueling, total_expense, balance |
-| Advance CRUD | `POST/GET/PATCH/DELETE /trips/{id}/advances` | Múltiplos por viagem |
+| Advance CRUD | `POST/GET/PATCH/DELETE /trips/{id}/advances` | Um único por viagem, obrigatório |
 | Validações de negócio (snapshot % na viagem) | Service layer | `commission_pct`, `advance_pct` fixos na criação |
 
 #### Frontend (Hermes)
@@ -57,7 +57,7 @@
 | TripListPage (lista com filtros, status chips) | `TripListPage`, `TripCard` | Empty state, pull-to-refresh |
 || TripFormPage (criar/editar viagem) | `TripFormPage` | Validação Zod, react-hook-form |
 | TripDetailPage (Dashboard da viagem) | `TripDetailPage`, `FinancialSummaryCard` | **Tela principal** — saldo grande, breakdown |
-| AdvanceList + AdvanceForm (modal/bottom sheet) | `AdvanceList`, `AdvanceForm` | Adicionar múltiplos |
+| AdvanceList + AdvanceForm (modal/bottom sheet) | `AdvanceList`, `AdvanceForm` | Registrar o adiantamento da viagem |
 | Navegação: Bottom Tab Bar (Viagens, Nova, Config) | `AppLayout`, `BottomNav` | Mobile-first |
 
 #### Integração

@@ -100,7 +100,7 @@ A Fase 1 deve ser **simples e funcional**, focada no motorista individual pagand
 1. **Autenticação** — Cadastro, login, logout, JWT (Access + Refresh Token).
 2. **Assinatura** — Plano mensal, cobrança recorrente (Stripe/Mercado Pago), status ativo/cancelado.
 3. **Gestão de Viagens** — Cadastro, edição, listagem e status (planejada, em andamento, finalizada, cancelada).
-4. **Frete e Adiantamentos** — Registro do valor total do frete (bruto) e dos adiantamentos recebidos (múltiplos, opcionais).
+4. **Frete e Adiantamentos** — Registro do valor total do frete (bruto) e do adiantamento recebido (obrigatório, exatamente um por viagem).
 5. **Abastecimentos** — Registro de cada abastecimento (valor, tipo de combustível, comprovante opcional; litros, km, posto e data/hora **não obrigatórios** — data/hora preenchidas automaticamente).
 6. **Despesas** — Registro de outras despesas (pedágio, refeição, hospedagem, manutenção, documentos, outras) com categorização; descrição opcional; cidade **não obrigatória**.
 7. **Anexos** — Captura de foto ou upload de comprovantes (opcional no MVP).
