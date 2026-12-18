@@ -164,7 +164,7 @@
   "source": "empresa"
 }
 ```
-> **Múltiplos adiantamentos permitidos** por viagem. `description` opcional. `source` enum sugerido: `empresa`, `pessoal`, `outro`.
+> **Um único adiantamento por viagem, obrigatório (1:1).** `description` opcional. `source` enum sugerido: `empresa`, `pessoal`, `outro`.
 
 ---
 

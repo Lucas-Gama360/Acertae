@@ -12,7 +12,7 @@
 |---|--------|------------|--------|---------------------|
 | **FN-01** | O **frete informado** é **bruto** (valor total antes da comissão) ou **líquido** (já descontada a comissão da transportadora)? | 🔴 | ✅ **RESOLVIDO** | **Frete LÍQUIDO** — motorista recebe o frete líquido e presta contas do valor bruto. Comissão é calculada sobre o bruto. |
 | **FN-02** | A **comissão é sempre 12%**? Varia por empresa, tipo de carga, negociação? | 🔴 | ✅ **RESOLVIDO** | Percentual **configurável pelo usuário** (default 12%), pode variar com o tempo. Snapshot na viagem (`Trip.commission_pct`). |
-| **FN-03** | O **adiantamento é sempre 45% do frete**? Existe adiantamento complementar durante a viagem? | 🟡 | ✅ **RESOLVIDO** | Percentual **configurável pelo usuário** (default 45%), pode variar. **Múltiplos adiantamentos permitidos** por viagem, não obrigatórios. |
+| **FN-03** | O **adiantamento é sempre 45% do frete**? Existe adiantamento complementar durante a viagem? | 🟡 | ✅ **RESOLVIDO** | Percentual **configurável pelo usuário** (default 45%), pode variar. **Um único adiantamento por viagem, obrigatório.** |
 | **FN-04** | **Total Considerado = Comissão + Abastecimentos + Despesas** está correto? Ou deveria ser `Abastecimentos + Despesas` apenas? | 🔴 | ✅ **RESOLVIDO** | **Total Considerado = Comissão + Abastecimentos + Despesas** (conforme planilha original). |
 | **FN-05** | **Saldo = Adiantamentos - Total Considerado** está correto? Há outras deduções? | 🔴 | ✅ **RESOLVIDO** | **Saldo = Total Adiantamentos - (Comissão + Abastecimentos + Despesas)**. Sistema informa apenas se saldo é **negativo / neutro / positivo**. Motorista acerta com o patrão. |
 | **FN-06** | Como tratar **saldo negativo**? Motorista devolve em dinheiro? Desconta do próximo frete? Gera "dívida"? | 🟡 | ✅ **RESOLVIDO** | Sistema **só informa** (negativo/neutro/positivo). Não gerencia cobrança/devolução. |
@@ -65,7 +65,7 @@
 | **AD-01** | Adiantamentos podem vir de **fontes diferentes**? (Empresa, conta pessoal, adiantamento de frete anterior) | 🟡 | ✅ **RESOLVIDO** | Campo `Advance.source` (enum sugerido: `empresa`, `pessoal`, `outro`). |
 | **AD-02** | Existe **comprovante de adiantamento** (recibo, print de PIX/TED)? | 🟡 | ✅ **RESOLVIDO** | **Opcional** no MVP. Anexo em `Advance` suportado. |
 | **AD-03** | O **percentual 45%** é regra da transportadora ou combinado? Pode variar por viagem? | 🔴 | ✅ **RESOLVIDO** | **Configurável pelo usuário** (default 45%), pode variar. Snapshot na viagem (`Trip.advance_pct`). |
-| **AD-04** | Adiantamento **complementar** (no meio da viagem) é comum? Como é solicitado? | 🟡 | ✅ **RESOLVIDO** | **Múltiplos adiantamentos permitidos** por viagem. UX: botão "Adicionar adiantamento" na viagem em andamento. |
+| **AD-04** | Adiantamento **complementar** (no meio da viagem) é comum? Como é solicitado? | 🟡 | ✅ **RESOLVIDO** | **Um único adiantamento por viagem, obrigatório.** UX: registrar o adiantamento na viagem em andamento. |
 
 ---
 

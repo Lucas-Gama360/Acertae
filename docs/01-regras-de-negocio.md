@@ -52,7 +52,7 @@ O Acertaê é um SaaS. Cada motorista paga uma assinatura mensal para usar a pla
 |----------|-----------|
 | **Frete Total (Bruto)** | Valor total acordado para a viagem, **antes** de qualquer desconto. O motorista recebe o **líquido** (já descontada a comissão da transportadora), mas deve prestar contas sobre o **bruto**. |
 | **Comissão** | Percentual da transportadora sobre o frete bruto. **Padrão: 12%**, mas configurável pelo usuário e **pode variar por viagem** (snapshot na viagem). |
-| **Adiantamento** | Valor(es) recebido(s) antes/durante a viagem. **Padrão: 45% do frete bruto**, mas configurável. **Permitidos múltiplos adiantamentos por viagem** (não obrigatório registrar mais de um). |
+| **Adiantamento** | Valor(es) recebido(s) antes/durante a viagem. **Padrão: 45% do frete bruto**, mas configurável. **Um único adiantamento por viagem, obrigatório.** |
 | **Abastecimento** | Registro de compra de combustível. **Campos obrigatórios: valor, tipo de combustível**. Litros, km, posto, data/hora **não obrigatórios** — data/hora preenchidas automaticamente no momento do registro. |
 | **Despesa** | Outros gastos da viagem. **Campos obrigatórios: categoria, valor**. Descrição **não obrigatória**. Cidade **não obrigatória**. |
 | **C/D (Carga/Descarga)** | **Não existe mais**. Significava "carga e descarga" na planilha antiga. Será contabilizado como **despesa** (categoria `documents` ou `other`). |
@@ -81,7 +81,7 @@ suggested_advance = freight_total * advance_pct / 100
 
 - `advance_pct` é **snapshot** na viagem.
 - Percentual padrão do usuário: `User.default_advance_pct` (default 45.00).
-- **Múltiplos adiantamentos permitidos**: o motorista registra cada recebimento (`Advance` records). A soma compõe `total_advances`.
+- **Um único adiantamento por viagem, obrigatório.** O valor recebido compõe `total_advances`.
 
 ### 2.3 Total Considerado (Custos da Viagem)
 
@@ -204,7 +204,7 @@ planned → in_progress → finished → settled
 | Origem/Fonte | Não | `empresa`, `pessoal`, `outro` (enum sugerido) |
 | Comprovante | **Não** | Opcional no MVP |
 
-> **Regra:** Múltiplos adiantamentos permitidos por viagem. Não há mínimo nem máximo.
+> **Regra:** Um único adiantamento por viagem, obrigatório. Não pode existir adiantamento sem viagem.
 
 ---
 
@@ -274,7 +274,7 @@ planned → in_progress → finished → settled
 | 1 | Frete informado é **bruto**; motorista recebe líquido | ✅ CONFIRMADO |
 | 2 | Comissão **entra no Total Considerado** | ✅ CONFIRMADO |
 | 3 | % Comissão (12%) e % Adiantamento (45%) são **padrões configuráveis**, com snapshot na viagem | ✅ CONFIRMADO |
-| 4 | **Múltiplos adiantamentos** permitidos por viagem | ✅ CONFIRMADO |
+| 4 | **Um único adiantamento** por viagem, obrigatório | ✅ CONFIRMADO |
 | 5 | C/D = **Carga/Descarga** → vira despesa categoria `documents` | ✅ CONFIRMADO |
 | 6 | Viagem: apenas **data** de início/fim no MVP (hora/km futuramente) | ✅ CONFIRMADO |
 | 7 | Abastecimento: **tipo combustível obrigatório**; litros, km, posto, data/hora **não obrigatórios** (data/hora auto) | ✅ CONFIRMADO |

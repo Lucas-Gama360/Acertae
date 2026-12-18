@@ -44,7 +44,7 @@
 | ID | Requisito | Prioridade | Observação |
 |----|-----------|------------|------------|
 | RF-ADV-01 | Listar adiantamentos da viagem | 🟢 | |
-| RF-ADV-02 | Registrar adiantamento: valor, descrição (opcional), data/hora recebimento, fonte (empresa/pessoal/outro) | 🟢 | Múltiplos permitidos |
+| RF-ADV-02 | Registrar adiantamento: valor, descrição (opcional), data/hora recebimento, fonte (empresa/pessoal/outro) | 🟢 | Um único por viagem, obrigatório |
 | RF-ADV-03 | Editar adiantamento | 🟢 | |
 | RF-ADV-04 | Excluir adiantamento (soft delete) | 🟢 | |
 | RF-ADV-05 | Anexar comprovante ao adiantamento (opcional) | 🟢 | Presigned URL |
