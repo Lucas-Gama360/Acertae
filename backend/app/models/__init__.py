@@ -1,31 +1,14 @@
-"""SQLAlchemy models — Fase 1 (MVP SaaS)."""
+from sqlalchemy.orm import DeclarativeBase
 
-from app.models.base import (
-    Base,
-    Advance,
-    Attachment,
-    CreatedAt,
-    DeletedAt,
-    Expense,
-    Fueling,
-    Subscription,
-    Trip,
-    UpdatedAt,
-    User,
-    UUIDPk,
-)
 
-__all__ = [
-    "Base",
-    "User",
-    "Subscription",
-    "Trip",
-    "Advance",
-    "Fueling",
-    "Expense",
-    "Attachment",
-    "UUIDPk",
-    "CreatedAt",
-    "UpdatedAt",
-    "DeletedAt",
-]
+class Base(DeclarativeBase):
+    pass
+
+
+from app.models.user import User
+from app.models.subscription import Subscription
+from app.models.trip import Trip
+from app.models.advance import Advance
+from app.models.fueling import Fueling
+from app.models.expense import Expense
+from app.models.attachment import Attachment
